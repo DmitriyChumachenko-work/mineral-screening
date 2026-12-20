@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+import shapely
 from pyproj import Transformer
 from rasterio.features import geometry_mask, shapes
+from shapely.geometry import mapping, shape
 
 
 def _area(ring):
@@ -35,10 +37,15 @@ def extract_targets(score, transform, crs, percentile: float = 98.0, min_pixels:
             continue
         inside = ~geometry_mask([geom], score.shape, transform)
         mean = float(np.nanmean(score[inside]))
-        rings = [[list(map(lambda v: round(v, 6), to_wgs.transform(x, y))) for x, y in ring]
-                 for ring in geom["coordinates"]]
+        poly = shape(geom)
+        if not poly.is_valid:  # 8-connected pixels touch at corners, which makes self-touching rings
+            poly = shapely.make_valid(poly)
+            parts = [g for g in getattr(poly, "geoms", [poly]) if g.geom_type == "Polygon"]
+            poly = parts[0] if len(parts) == 1 else shapely.MultiPolygon(parts)
+        wgs = shapely.transform(poly, lambda xy: np.column_stack(to_wgs.transform(xy[:, 0], xy[:, 1])))
+        wgs = shapely.set_precision(wgs, 1e-6)  # about 0.1 m; keeps the geometry valid
         found.append({"type": "Feature",
-                      "geometry": {"type": "Polygon", "coordinates": rings},
+                      "geometry": mapping(wgs),
                       "properties": {"mean_score": round(mean, 3), "area_ha": round(area / 1e4, 2)}})
     found.sort(key=lambda f: -f["properties"]["mean_score"])
     for i, f in enumerate(found, 1):

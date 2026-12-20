@@ -109,3 +109,13 @@ def test_min_score_can_give_no_targets():
     t = from_origin(500000, 4160000, 20, 20)
     assert extract_targets(s, t, "EPSG:32611")  # the percentile alone finds targets in noise
     assert extract_targets(s, t, "EPSG:32611", min_score=3) == []
+
+
+def test_target_polygons_are_valid():
+    from rasterio.transform import from_origin
+    from shapely.geometry import shape
+    from alteration.targets import extract_targets
+    score = np.random.default_rng(0).normal(size=(200, 200))
+    found = extract_targets(score, from_origin(500000, 4000000, 20, 20), "EPSG:32611",
+                            percentile=90, min_pixels=1)
+    assert found and all(shape(f["geometry"]).is_valid for f in found)
