@@ -24,3 +24,9 @@ python -m alteration.cli ../cuprite --bbox -117.32 37.46 -117.10 37.62 -o out --
 Ratios follow van der Meer et al. (2014), Remote Sensing of Environment. Sentinel-2 has
 only two SWIR bands, so this separates "clay or carbonate" from "no clay", not
 kaolinite from alunite. It is screening, not a target list.
+
+- The 98th percentile always returns targets, even where there is no alteration: pure noise gives
+  targets too. Set an absolute limit with `--min-score`.
+- Ratios need true reflectance. ESA products since January 2022 (baseline 04.00) carry an offset
+  of 1000; use `--offset -1000` for them. Earth Search COGs marked
+  `earthsearch:boa_offset_applied: true` need nothing.
