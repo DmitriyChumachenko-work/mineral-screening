@@ -24,13 +24,16 @@ def main(argv=None) -> int:
     p.add_argument("-o", "--outdir", default="alteration_out")
     p.add_argument("--res", type=float, default=20.0)
     p.add_argument("--percentile", type=float, default=98.0)
+    p.add_argument("--min-score", type=float, default=0.0, help="absolute lower limit of the score for targets")
+    p.add_argument("--offset", type=float, default=0.0,
+                   help="added to the bands; -1000 for ESA products since 2022 without the offset applied")
     p.add_argument("--ndvi-max", type=float, default=0.3)
     p.add_argument("--title", default="")
     a = p.parse_args(argv)
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
 
-    bands, scl, transform, crs = load_bands(a.bands_dir, a.bbox, a.res)
+    bands, scl, transform, crs = load_bands(a.bands_dir, a.bbox, a.res, offset=a.offset)
     r = band_ratios(bands)
     mask = mask_surface(r, scl, ndvi_max=a.ndvi_max)
     score = prospectivity(r, mask)
@@ -39,7 +42,7 @@ def main(argv=None) -> int:
                        count=1, dtype="float32", crs=crs, transform=transform, nodata=np.nan,
                        compress="deflate") as dst:
         dst.write(score.astype("float32"), 1)
-    targets = extract_targets(score, transform, crs, a.percentile)
+    targets = extract_targets(score, transform, crs, a.percentile, min_score=a.min_score)
     write_geojson(out / "targets.geojson", targets)
     plot_map(bands, r, score, mask, transform, out / "map.png", a.title)
     print(f"bare-ground pixels: {mask.mean():.0%}; targets: {len(targets)} -> {out}")
