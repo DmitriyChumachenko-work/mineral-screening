@@ -1,0 +1,112 @@
+{
+  "scenes": [
+    "S2B_11SNA_20240601_0_L2A",
+    "S2B_11SNA_20240611_0_L2A",
+    "S2B_11SNA_20240929_0_L2A",
+    "S2A_11SNA_20240616_0_L2A"
+  ],
+  "rank_by": "combined",
+  "target_area_pct": 7.4,
+  "layers": {
+    "iron": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.473,
+      "ci": [
+        0.366,
+        0.592
+      ],
+      "recall_top5": 0.05,
+      "auc_same_slope": 0.461,
+      "ci_same_slope": [
+        0.365,
+        0.572
+      ]
+    },
+    "clay": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.508,
+      "ci": [
+        0.404,
+        0.606
+      ],
+      "recall_top5": 0.0,
+      "auc_same_slope": 0.381,
+      "ci_same_slope": [
+        0.284,
+        0.487
+      ]
+    },
+    "ferrous": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.507,
+      "ci": [
+        0.397,
+        0.631
+      ],
+      "recall_top5": 0.16,
+      "auc_same_slope": 0.511,
+      "ci_same_slope": [
+        0.403,
+        0.631
+      ]
+    },
+    "lineament": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.695,
+      "ci": [
+        0.642,
+        0.751
+      ],
+      "recall_top5": 0.07,
+      "auc_same_slope": 0.403,
+      "ci_same_slope": [
+        0.313,
+        0.5
+      ]
+    },
+    "combined": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.63,
+      "ci": [
+        0.565,
+        0.7
+      ],
+      "recall_top5": 0.02,
+      "auc_same_slope": 0.388,
+      "ci_same_slope": [
+        0.307,
+        0.486
+      ]
+    },
+    "combined, no production": {
+      "sites": 32,
+      "blocks": 24,
+      "auc": 0.669,
+      "ci": [
+        0.61,
+        0.729
+      ],
+      "recall_top5": 0.0,
+      "auc_same_slope": 0.414,
+      "ci_same_slope": [
+        0.315,
+        0.511
+      ]
+    },
+    "slope only": {
+      "sites": 43,
+      "blocks": 25,
+      "auc": 0.745,
+      "ci": [
+        0.686,
+        0.811
+      ],
+      "recall_top5": 0.12
+    }
+  }
+}
