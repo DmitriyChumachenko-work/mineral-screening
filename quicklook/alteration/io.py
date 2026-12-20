@@ -12,11 +12,16 @@ from rasterio.windows import from_bounds
 BANDS = ("B02", "B03", "B04", "B8A", "B11", "B12")
 
 
-def load_bands(folder, bbox, res: float = 20.0, bands=BANDS, scl: str | None = "SCL"):
+def load_bands(folder, bbox, res: float = 20.0, bands=BANDS, scl: str | None = "SCL",
+               offset: float = 0.0):
     """Return (bands dict, scl or None, transform, crs) on a `res`-metre grid.
 
     bbox = (west, south, east, north) in degrees. Files are <folder>/<band>.tif,
     e.g. straight from the Sentinel-2 COG bucket on AWS.
+
+    offset is added to every valid pixel. ESA products since January 2022 (baseline 04.00) need
+    -1000; the COGs of Earth Search have it applied already when the scene metadata says
+    "earthsearch:boa_offset_applied": true.
     """
     folder = Path(folder)
     with rasterio.open(folder / f"{bands[-1]}.tif") as ref:
@@ -33,7 +38,8 @@ def load_bands(folder, bbox, res: float = 20.0, bands=BANDS, scl: str | None = "
                             boundless=True, fill_value=0)
 
     for b in bands:
-        out[b] = read(b, Resampling.average).astype(np.float64)
+        data = read(b, Resampling.average).astype(np.float64)
+        out[b] = np.where(data > 0, np.maximum(data + offset, 0), 0)  # 0 stays nodata
     scl_arr = read(scl, Resampling.nearest) if scl and (folder / f"{scl}.tif").exists() else None
     transform = rasterio.transform.from_origin(left, top, res, res)
     return out, scl_arr, transform, crs

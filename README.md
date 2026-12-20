@@ -1,12 +1,12 @@
 # Mineral screening from open satellite data
 
-Ranks ground by surface signs that often accompany gold: iron-stained and clay-altered rocks, and relief lineaments. The result is tested against known gold sites in two districts.
+Ranks ground by surface signs that often accompany gold: iron-stained and clay-altered rocks, and relief lineaments. The result is tested against known gold sites in four districts.
 
 ![Goldfield district, Nevada](example/output/map.png)
 
 ## Does it work?
 
-In one district out of two. The weights were set before the tests. The second district was chosen before its result was seen and run with the same settings.
+In one district out of four. The weights were set before the tests. The other three districts were chosen before their results were seen and run with the same settings.
 
 | Layer | Goldfield, AUC | Goldfield, similar slopes | Bullfrog, AUC | Bullfrog, similar slopes |
 |---|---|---|---|---|
@@ -25,6 +25,21 @@ AUC is the chance that a known site scores higher than a random point; 0.5 means
 - **Old mines:** without the sites that have recorded production the result is nearly the same (similar slopes: 0.78 in Goldfield, 0.41 in Bullfrog). So the Goldfield result does not rest on big old mines alone.
 - The best 5% of the ground holds 21% of the known sites in Goldfield and only 2% in Bullfrog. The method is not ready to pick drilling targets.
 
+Two more districts, chosen in advance, show the same: the score does not carry over.
+
+| Layer, similar slopes | Manhattan / Round Mountain, Nevada | Oatman, Arizona |
+|---|---|---|
+| **Combined score** | **0.54** (0.42-0.66) | **0.37** (0.29-0.46) |
+| Clay | 0.64 (0.57-0.72) | 0.48 (0.39-0.56) |
+| Iron | 0.38 (0.28-0.49) | 0.38 (0.31-0.46) |
+| Ferrous | 0.47 (0.36-0.60) | 0.32 (0.22-0.41) |
+| Lineaments | 0.56 (0.47-0.63) | 0.55 (0.45-0.64) |
+| Combined score, all ground | 0.64 (0.53-0.74) | 0.41 (0.32-0.50) |
+| Known sites tested | 67 | 150 |
+
+- No layer works everywhere. Clay is better than random in Goldfield and Manhattan, no better in Oatman and worse in Bullfrog.
+- Use the score only where a check against known sites in the same district supports it.
+
 ![Bullfrog district, Nevada](example/output_check/map.png)
 
 ## Quick look without a DEM
@@ -37,6 +52,8 @@ AUC is the chance that a known site scores higher than a random point; 0.5 means
 pip install -r requirements.txt
 python mineral_screening.py --bbox=-117.36,37.60,-117.06,37.82 --years 2024 --out output
 python mineral_screening.py --bbox=-116.98,36.78,-116.68,37.00 --years 2024 --out output_check
+python mineral_screening.py --bbox=-117.20,38.45,-116.90,38.67 --years 2024 --out output_manhattan
+python mineral_screening.py --bbox=-114.50,34.92,-114.20,35.14 --years 2024 --out output_oatman
 ```
 
 `--rank-by clay` selects targets by the clay index instead of the combined score. No accounts are needed. The site check works in the area covered by the USGS database, mostly the USA.
@@ -57,7 +74,7 @@ python mineral_screening.py --bbox=-116.98,36.78,-116.68,37.00 --years 2024 --ou
 - It shows where to look first. It does not detect gold or replace field work.
 - Layers are scaled inside each area, so scores of two areas cannot be compared.
 - Lineaments include valleys and ridges made by erosion, not only faults. In practice the layer largely follows steep ground.
-- Two districts in one state are too few to say where the method works.
+- Four districts are too few to say in advance where the method works.
 
 Tests: `python -m unittest`
 
