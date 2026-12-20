@@ -27,6 +27,10 @@ AUC is the chance that a known site scores higher than a random point; 0.5 means
 
 ![Bullfrog district, Nevada](example/output_check/map.png)
 
+## Quick look without a DEM
+
+[`quicklook/`](quicklook/) maps clay and iron-oxide ratios from a single Sentinel-2 scene in about two seconds, shown on Cuprite, Nevada, where all five top targets fall in the known East Cuprite alteration centre.
+
 ## Run
 
 ```
