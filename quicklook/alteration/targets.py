@@ -14,12 +14,17 @@ def _area(ring):
     return 0.5 * abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1)))
 
 
-def extract_targets(score, transform, crs, percentile: float = 98.0, min_pixels: int = 25):
-    """Polygons of pixels above the given percentile of the score, best mean score first."""
+def extract_targets(score, transform, crs, percentile: float = 98.0, min_pixels: int = 25,
+                    min_score: float = 0.0):
+    """Polygons of pixels above the given percentile of the score, best mean score first.
+
+    A percentile always selects something, even in a scene without alteration; min_score adds an
+    absolute limit (in weighted robust z units), so an empty result becomes possible.
+    """
     valid = np.isfinite(score)
     if not valid.any():
         return []
-    thr = float(np.percentile(score[valid], percentile))
+    thr = max(float(np.percentile(score[valid], percentile)), min_score)
     hot = (valid & (score >= thr)).astype(np.uint8)
     to_wgs = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
     px_area = abs(transform.a * transform.e)

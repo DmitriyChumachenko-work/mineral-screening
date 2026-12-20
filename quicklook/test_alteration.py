@@ -80,3 +80,32 @@ def test_cli_end_to_end(tmp_path):
     assert main([str(tmp_path), "--bbox", "-117.0", "37.56", "-116.98", "37.575", "-o", str(out)]) == 0
     assert (out / "score.tif").exists() and (out / "map.png").exists()
     json.loads((out / "targets.geojson").read_text())
+
+
+def test_offset_restores_the_ratio(tmp_path):
+    from pyproj import Transformer
+    from alteration import load_bands
+    t = from_origin(500000, 4160000, 20, 20)
+    for k in ("B02", "B03", "B04", "B8A", "B11", "B12"):
+        data = np.full((200, 200), 4000 if k == "B11" else 3000, "uint16")  # 3000 and 2000 plus 1000
+        data[:20] = 0
+        with rasterio.open(tmp_path / f"{k}.tif", "w", driver="GTiff", width=200, height=200, count=1,
+                           dtype="uint16", crs="EPSG:32611", transform=t, nodata=0) as dst:
+            dst.write(data, 1)
+    w, s, e, n = *Transformer.from_crs(32611, 4326, always_xy=True).transform(500400, 4156400), \
+        *Transformer.from_crs(32611, 4326, always_xy=True).transform(503600, 4160000)
+    raw = band_ratios(load_bands(tmp_path, (w, s, e, n))[0])["clay"]
+    bands = load_bands(tmp_path, (w, s, e, n), offset=-1000)[0]
+    assert np.nanmedian(raw) == pytest.approx(4 / 3)
+    assert np.nanmedian(band_ratios(bands)["clay"]) == pytest.approx(1.5)
+    assert (bands["B11"][:15] == 0).all()  # nodata is not shifted
+
+
+def test_min_score_can_give_no_targets():
+    s = np.random.default_rng(0).normal(0, 1, (300, 300))
+    for axis in (0, 1):  # smooth noise, as in a real image
+        s = np.apply_along_axis(np.convolve, axis, s, np.ones(11) / 11, mode="same")
+    s = np.abs(s)
+    t = from_origin(500000, 4160000, 20, 20)
+    assert extract_targets(s, t, "EPSG:32611")  # the percentile alone finds targets in noise
+    assert extract_targets(s, t, "EPSG:32611", min_score=3) == []
